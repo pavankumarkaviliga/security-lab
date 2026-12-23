@@ -2,6 +2,10 @@
 
 A hands-on security field guide for experienced software developers who are new to cybersecurity. No company-specific or proprietary material is used.
 
+## Learn online
+
+[Open Security Lab](https://pavankumarkaviliga.github.io/security-lab/) — all 26 lessons work in the browser, without installation.
+
 ## Run locally
 
 Requires Python 3, Node 20+ for automated tests, and a modern browser.
@@ -12,7 +16,7 @@ npm start
 npm test
 ```
 
-No package install or backend is required. The static files can be deployed to GitHub Pages later, with relative paths preserved. HTTPS or localhost enables real Web Crypto demos.
+No package install or backend is required. GitHub Pages publishes the static files directly from the main branch with relative paths preserved. HTTPS or localhost enables real Web Crypto demos.
 
 ## What's implemented
 
