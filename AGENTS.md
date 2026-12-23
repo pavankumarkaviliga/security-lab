@@ -12,3 +12,5 @@ Purpose: help software developers deepen cybersecurity knowledge through public,
 - Verify on localhost using browser, then npm test. Add regression test for each logic change.
 - Never connect to company or real target systems. Use local fictional demonstrations and review changes before publishing.
 - Current draft: 26 labs; all 10 OWASP 2025 risks; two practical Web Crypto workbenches for hashes and fictional JWT; local progress tracking. Further topic depth and React migration optional, only after review.
+
+- Visual preference: charcoal black dark mode with warm yellow/amber accents, no mint/green theme. Preserve red/worded negative state and clear status text.
