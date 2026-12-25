@@ -10,16 +10,16 @@ with sync_playwright() as p:
     page.on("pageerror",lambda error: errors.append(str(error)))
     page.goto("http://127.0.0.1:8080")
     page.get_by_role("heading",name="CIA triad",exact=True).wait_for()
-    assert page.locator("#nav button").count()==26
+    assert page.locator("#nav button").count()==32
     page.locator("#next").click()
     assert "2 / 3" in page.locator("#step-count").inner_text()
     page.locator("#risk").click()
     assert "CONTROL MISSING" in page.locator("#result").inner_text()
     page.get_by_role("button",name="Availability",exact=True).click()
     page.locator("#complete").click()
-    assert "1 / 26" in page.locator("#progress-count").inner_text()
+    assert "1 / 32" in page.locator("#progress-count").inner_text()
     page.reload()
-    assert "1 / 26" in page.locator("#progress-count").inner_text()
+    assert "1 / 32" in page.locator("#progress-count").inner_text()
     page.locator("#filter").fill("jwt")
     page.locator("#nav button[data-id=jwt]").click()
     page.wait_for_function("document.querySelector('#jwt-status')?.textContent.includes('VALID:')")
@@ -38,6 +38,14 @@ with sync_playwright() as p:
     for id in ["a01","a05","a10","tls","saml","zero-trust"]:
         page.locator("#nav button[data-id="+id+"]").click()
         assert page.locator("#step-count").inner_text().startswith("1 / ")
+    for id in ["pqc","passkeys","fido2","hybrid-tls","workload-identity","ai-security"]:
+        page.locator("#nav button[data-id="+id+"]").click()
+        page.locator("#modern-workbench").wait_for(state="visible")
+        assert page.locator("#modern-workbench [data-case]").count()==3
+        for n in range(3):
+            page.locator("#modern-workbench [data-case='"+str(n)+"']").click()
+            assert page.locator("#modern-workbench [data-case='"+str(n)+"']").get_attribute("aria-pressed")=="true"
+            assert page.locator("#modern-status").inner_text()
     page.set_viewport_size({"width":390,"height":844})
     page.locator("#nav button[data-id=oauth]").click()
     page.get_by_role("heading",name="OAuth 2.0 + PKCE",exact=True).wait_for()

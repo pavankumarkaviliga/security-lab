@@ -1,5 +1,6 @@
-import {labs,groups,getLab} from "./labs.mjs";
+import {labs,groups,getLab} from "./labs.mjs?v=modern-1";
 import {signDemo,verifyDemo,decodePart,encodePart,sha256} from "./crypto.mjs";
+import {modernCases, evaluateModernCase} from "./modern.mjs?v=modern-1";
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let completed=new Set();try{completed=new Set(JSON.parse(localStorage.getItem("security-lab-completed")||"[]").filter(id=>getLab(id)))}catch{}
 let active=getLab(location.hash.slice(1))||labs[0],step=0,defended=true,correct=false;
@@ -9,7 +10,7 @@ function renderNav(){
  const matches=labs.filter(l=>l.group===group&&[l.title,l.subtitle,l.id].join(" ").toLowerCase().includes(search));
  return matches.length?'<div class="nav-group">'+esc(group)+'</div>'+matches.map(l=>'<button class="nav-item '+(l===active?"active":"")+'" data-id="'+l.id+'" '+(l===active?'aria-current="page"':'')+'><span>'+esc(l.title)+'</span><span class="num">'+(completed.has(l.id)?"✓":String(labs.indexOf(l)+1).padStart(2,"0"))+'</span></button>').join(""):"";
  }).join("")||'<p class="muted">No matching lessons.</p>';
- $("progress").value=completed.size;$("progress-count").textContent=completed.size+" / "+labs.length;
+ $("progress").max=labs.length;$("progress").value=completed.size;$("progress-count").textContent=completed.size+" / "+labs.length;
  $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>navigate(b.dataset.id));
 }
 function navigate(id){if(!getLab(id))return;if(location.hash.slice(1)===id){select(id);return}location.hash=id}
@@ -29,6 +30,7 @@ function render(){
  $("sources").innerHTML=active.sources.map(([label,url])=>'<li><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a></li>').join("");
  $("jwt-workbench").hidden=active.id!=="jwt";if(active.id==="jwt")initJwt();
  $("hash-workbench").hidden=active.id!=="crypto";if(active.id==="crypto")initHash();
+ $("modern-workbench").hidden=!modernCases[active.id];if(modernCases[active.id])initModern();
  renderFlow();renderScenario();renderCompletion();
 }
 function diagram(s){
@@ -63,4 +65,14 @@ async function initJwt(){
 }
 function initHash(){$("hash-workbench").innerHTML='<p class="eyebrow">PRACTICAL / REAL WEB CRYPTO</p><h2>Hash a sample message</h2><p class="muted">Change one character. Compare deterministic SHA-256 digests; this is not password hashing. Use only sample text.</p><label for="hash-input">Sample text</label><input class="hash-input" id="hash-input" value="hello security lab" maxlength="400"><div class="demo-status"><code id="hash-output"></code></div>';
  let tick=0;async function recalc(){const id=++tick;try{let result=await sha256($("hash-input").value);if(active.id==="crypto"&&tick===id)$("hash-output").textContent=result}catch{if(active.id==="crypto"&&tick===id)$("hash-output").textContent="Use localhost or HTTPS for Web Crypto."}}$("hash-input").addEventListener("input",recalc);recalc()}
+function initModern(){
+ const exercise=modernCases[active.id], panel=$("modern-workbench");
+ panel.innerHTML='<p class="eyebrow">PRACTICAL / LOCAL SIMULATION</p><h2>'+esc(exercise.title)+'</h2><p class="muted">'+esc(exercise.intro)+'</p><div class="demo-controls" role="group" aria-label="Choose a scenario">'+exercise.options.map((o,i)=>'<button class="secondary" data-case="'+i+'" aria-pressed="false">'+esc(o.label)+'</button>').join("")+'</div><div class="demo-status" id="modern-status" aria-live="polite"></div>';
+ function choose(i){
+   const result=evaluateModernCase(active.id,i);
+   panel.querySelectorAll("[data-case]").forEach((b,n)=>b.setAttribute("aria-pressed",String(n===i)));
+   $("modern-status").innerHTML='<strong>'+esc(result.status)+'</strong><p>'+esc(result.detail)+'</p>';
+ }
+ panel.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>choose(Number(b.dataset.case)));choose(0);
+}
 render();
